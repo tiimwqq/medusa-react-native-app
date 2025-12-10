@@ -1,4 +1,4 @@
-цimport React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity, Text, ActivityIndicator, Alert } from 'react-native';
 import MapView, { Marker, UrlTile, MapPressEvent, Region } from 'react-native-maps';
 import * as Location from 'expo-location';

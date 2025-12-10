@@ -1,5 +1,7 @@
 import { Loading } from '@/components/loading';
 import { ProductCard } from '@/components/product-card';
+import { LocationHeader } from '@/components/location-header';
+import { PinCenterMapModal } from '@/components/pin-center-map-modal';
 import { Colors } from '@/constants/theme';
 import { useRegion } from '@/context/region-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -13,22 +15,25 @@ export default function HomeScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   const { selectedRegion } = useRegion();
-  
+
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [address, setAddress] = useState('Select delivery address');
+  const [mapVisible, setMapVisible] = useState(false);
+
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const { products: fetchedProducts } = await sdk.store.product.list({
         region_id: selectedRegion?.id,
         fields: '*variants.calculated_price,+variants.inventory_quantity',
       });
-      
+
       setProducts(fetchedProducts);
     } catch (err) {
       console.error('Failed to fetch products:', err);
@@ -64,6 +69,17 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <LocationHeader
+        address={address}
+        onPress={() => setMapVisible(true)}
+      />
+
+      <PinCenterMapModal
+        visible={mapVisible}
+        onClose={() => setMapVisible(false)}
+        onSelectAddress={(addr) => setAddress(addr)}
+      />
+
       <FlatList
         data={products}
         keyExtractor={(item) => item.id}
